@@ -895,13 +895,31 @@ namespace AudioVisualizerWidget
         public void EnterSleep()
         {
             _pauseDrawing = true;
-            _audioDeviceHandler?.Stop();
+
+            try
+            {
+                _audioDeviceHandler?.Stop();
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(ex, "Error stopping audio device handler in EnterSleep");
+            }
         }
 
         public void ExitSleep()
         {
-            Init();
-            _pauseDrawing = false;
+            try
+            {
+                Init();
+            }
+            catch (Exception ex)
+            {
+                Logger.Error(ex, "Error re-initializing in ExitSleep");
+            }
+            finally
+            {
+                _pauseDrawing = false;
+            }
         }
 
         public void Dispose()

@@ -210,21 +210,21 @@ namespace AudioVisualizerWidget
         public void Start()
         {
             if (_disposed) return;
-            
+
             lock (_deviceLock)
             {
-                if (_capture?.CaptureState == CaptureState.Stopped)
+                try
                 {
-                    Logger.Debug("AudioDeviceHandler: Starting Capture...");
-                    try
+                    if (_capture?.CaptureState == CaptureState.Stopped)
                     {
+                        Logger.Debug("AudioDeviceHandler: Starting Capture...");
                         _capture?.StartRecording();
                         _waveOut?.Play();
                     }
-                    catch (Exception ex)
-                    {
-                        Logger.Error(ex, "Error starting capture");
-                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.Error(ex, "Error starting capture");
                 }
             }
         }
@@ -232,21 +232,21 @@ namespace AudioVisualizerWidget
         public void Stop()
         {
             if (_disposed) return;
-            
+
             lock (_deviceLock)
             {
-                if (_capture?.CaptureState == CaptureState.Capturing)
+                try
                 {
-                    Logger.Debug("AudioDeviceHandler: Stopping Capture...");
-                    try
+                    if (_capture?.CaptureState == CaptureState.Capturing)
                     {
+                        Logger.Debug("AudioDeviceHandler: Stopping Capture...");
                         _capture?.StopRecording();
                         _waveOut?.Stop();
                     }
-                    catch (Exception ex)
-                    {
-                        Logger.Error(ex, "Error stopping capture");
-                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.Error(ex, "Error stopping capture");
                 }
             }
         }
