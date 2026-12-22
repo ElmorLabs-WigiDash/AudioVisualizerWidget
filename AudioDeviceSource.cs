@@ -27,6 +27,10 @@ namespace AudioVisualizerWidget
         private int _consecutiveRefreshErrors = 0;
         private const int MaxConsecutiveErrors = 3;
 
+        // PKEY_AudioEngine_DeviceFormat and PKEY_AudioEngine_OEMFormat
+        private static readonly Guid DeviceFormatKey = new Guid("f19f064d-082c-4e27-bc73-6882a1bb8e4c");
+        private static readonly Guid OemFormatKey = new Guid("e4870e26-3cc5-4cd2-ba46-ca0a9a70ed04");
+
         // Add dictionary to track device formats
         private Dictionary<string, string> _deviceFormats = new Dictionary<string, string>();
 
@@ -518,8 +522,12 @@ namespace AudioVisualizerWidget
                     // Force a device refresh to capture format changes
                     RefreshDevices();
 
-                    // Explicitly notify that this device might have changed format
-                    DeviceFormatChanged?.Invoke(this, pwstrDeviceId);
+                    // Only format properties mean a format change. Windows also reports a change each time
+                    // the device is opened, so reacting to everything made the widget restart in a loop.
+                    if (key.formatId == DeviceFormatKey || key.formatId == OemFormatKey)
+                    {
+                        DeviceFormatChanged?.Invoke(this, pwstrDeviceId);
+                    }
                 }
                 catch (Exception ex)
                 {
