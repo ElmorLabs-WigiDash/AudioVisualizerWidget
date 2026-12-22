@@ -503,22 +503,29 @@ namespace AudioVisualizerWidget
         public void OnPropertyValueChanged(string pwstrDeviceId, PropertyKey key)
         {
             if (_isDisposed) return;
-            
-            try
+
+            Logger.Debug($"Property value changed for device: {pwstrDeviceId} - {key.formatId}");
+
+            // Never block in here: closing an audio device waits for running notification callbacks to
+            // return. Handling this directly deadlocked when another thread was closing the device
+            // while holding the lock that the format change handler needs.
+            Task.Run(() =>
             {
-                // This is where format changes are detected
-                Logger.Debug($"Property value changed for device: {pwstrDeviceId} - {key.formatId}");
-                
-                // Force a device refresh to capture format changes
-                RefreshDevices();
-                
-                // Explicitly notify that this device might have changed format
-                DeviceFormatChanged?.Invoke(this, pwstrDeviceId);
-            }
-            catch (Exception ex) 
-            {
-                Logger.Error(ex, "Error in OnPropertyValueChanged");
-            }
+                if (_isDisposed) return;
+
+                try
+                {
+                    // Force a device refresh to capture format changes
+                    RefreshDevices();
+
+                    // Explicitly notify that this device might have changed format
+                    DeviceFormatChanged?.Invoke(this, pwstrDeviceId);
+                }
+                catch (Exception ex)
+                {
+                    Logger.Error(ex, "Error handling property value change");
+                }
+            });
         }
 
         ~AudioDeviceSource()
